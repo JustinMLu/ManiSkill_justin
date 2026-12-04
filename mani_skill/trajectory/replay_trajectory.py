@@ -238,6 +238,10 @@ def replay_parallelized_sim(
                         env.flush_trajectory(
                             env_idxs_to_flush=np.where(envs_to_flush)[0]
                         )
+            if args.save_traj:
+                # drop what is left in the buffer (failed episodes, steps past the end of shorter episodes),
+                # otherwise it is saved as part of the next batch's trajectories
+                env.flush_trajectory(save=False)
         else:
             raise NotImplementedError(
                 "Replay with different control modes are not supported when replaying on GPU parallelized environments"
@@ -365,6 +369,9 @@ def replay_cpu_sim(
                     env.flush_video(ignore_empty_transition=False)
                 break
             else:
+                if args.save_traj:
+                    # drop the failed attempt, otherwise its steps are saved as part of the next trajectory
+                    env.flush_trajectory(save=False)
                 if args.verbose:
                     print("info", info)
         else:
